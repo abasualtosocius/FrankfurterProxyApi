@@ -1,0 +1,531 @@
+{
+  "info": {
+    "name": "API Proxy de Tasas de Cambio - Frankfurter",
+    "description": "Colección Postman para autenticación, sincronización, consulta, análisis y administración de tasas de cambio.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5099",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "rateId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Autenticación",
+      "item": [
+        {
+          "name": "01 - Iniciar sesión y obtener token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"Admin123!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Auth",
+                "login"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json && json.token) {",
+                  "  pm.collectionVariables.set('token', json.token);",
+                  "  pm.environment.set('token', json.token);",
+                  "}",
+                  "" ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 - Tasas de cambio",
+      "item": [
+        {
+          "name": "02 - Sincronizar monedas",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Rates/sync/currencies",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Rates",
+                "sync",
+                "currencies"
+              ]
+            }
+          }
+        },
+        {
+          "name": "03 - Sincronizar tasas recientes",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Rates/sync/latest?baseCurrency=EUR",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Rates",
+                "sync",
+                "latest"
+              ],
+              "query": [
+                {
+                  "key": "baseCurrency",
+                  "value": "EUR"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "04 - Sincronizar tasas históricas",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Rates/sync/historical?date=2024-01-01&baseCurrency=EUR",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Rates",
+                "sync",
+                "historical"
+              ],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "2024-01-01"
+                },
+                {
+                  "key": "baseCurrency",
+                  "value": "EUR"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "05 - Sincronizar serie temporal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Rates/sync/timeseries?startDate=2024-01-01&endDate=2024-01-07&baseCurrency=EUR",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Rates",
+                "sync",
+                "timeseries"
+              ],
+              "query": [
+                {
+                  "key": "startDate",
+                  "value": "2024-01-01"
+                },
+                {
+                  "key": "endDate",
+                  "value": "2024-01-07"
+                },
+                {
+                  "key": "baseCurrency",
+                  "value": "EUR"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "06 - Consultar todas las tasas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Rates",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Rates"
+              ]
+            }
+          }
+        },
+        {
+          "name": "07 - Consultar tasa por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Rates/{{rateId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Rates",
+                "{{rateId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "08 - Consultar tasas por moneda base",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Rates/currency/EUR",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Rates",
+                "currency",
+                "EUR"
+              ]
+            }
+          }
+        },
+        {
+          "name": "09 - Crear tasa",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"baseCurrency\": \"EUR\",\n  \"targetCurrency\": \"USD\",\n  \"rate\": 1.08,\n  \"date\": \"2024-02-10T00:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Rates",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Rates"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  var createdRate = pm.response.json();",
+                  "  pm.collectionVariables.set('rateId', createdRate.id);",
+                  "}",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10 - Actualizar tasa por ID",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rate\": 1.09,\n  \"date\": \"2024-02-10T00:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Rates/{{rateId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Rates",
+                "{{rateId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "11 - Actualizar tasas por moneda base",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "[{\n  \"targetCurrency\": \"USD\",\n  \"rate\": 1.12,\n  \"date\": \"2024-02-10T00:00:00\"\n}]"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Rates/currency/EUR",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Rates",
+                "currency",
+                "EUR"
+              ]
+            }
+          }
+        },
+        {
+          "name": "12 - Calcular tasa promedio",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Rates/average?baseCurrency=EUR&targetCurrency=USD&start=2024-01-01&end=2024-01-07",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Rates",
+                "average"
+              ],
+              "query": [
+                {
+                  "key": "baseCurrency",
+                  "value": "EUR"
+                },
+                {
+                  "key": "targetCurrency",
+                  "value": "USD"
+                },
+                {
+                  "key": "start",
+                  "value": "2024-01-01"
+                },
+                {
+                  "key": "end",
+                  "value": "2024-01-07"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "13 - Consultar tasas mínima y máxima",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Rates/minmax?baseCurrency=EUR&targetCurrency=USD&start=2024-01-01&end=2024-01-07",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Rates",
+                "minmax"
+              ],
+              "query": [
+                {
+                  "key": "baseCurrency",
+                  "value": "EUR"
+                },
+                {
+                  "key": "targetCurrency",
+                  "value": "USD"
+                },
+                {
+                  "key": "start",
+                  "value": "2024-01-01"
+                },
+                {
+                  "key": "end",
+                  "value": "2024-01-07"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "14 - Convertir divisa",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Rates/convert?from=USD&to=EUR&amount=100&date=2024-01-01",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Rates",
+                "convert"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "USD"
+                },
+                {
+                  "key": "to",
+                  "value": "EUR"
+                },
+                {
+                  "key": "amount",
+                  "value": "100"
+                },
+                {
+                  "key": "date",
+                  "value": "2024-01-01"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "15 - Eliminar tasa por ID",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Rates/{{rateId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Rates",
+                "{{rateId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "16 - Eliminar tasas por moneda base",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Rates/currency/EUR",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Rates",
+                "currency",
+                "EUR"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
